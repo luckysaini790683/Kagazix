@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <meta name="theme-color" content="#0b1020" />
+  <meta name="description" content="Kagazix — Client-side JPG to PDF, JPG KB Compressor, PDF Compressor, and A4 Printable Passport Photo Sheet Maker." />
+  <title>Kagazix — JPG to PDF & Photo Tools</title>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+  <style>
+    :root {
+      --bg: #070b14;
+      --bg-soft: #0f1629;
+      --card: #131c33;
+      --card-2: #192442;
+      --border: #28365e;
+      --text: #f1f5ff;
+      --muted: #98a9cf;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --success: #22c55e;
+      --success-dark: #052e16;
+      --danger: #ef4444;
+      --warn: #f59e0b;
+      --radius: 14px;
+      --shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #121d3b 0%, var(--bg) 52%);
+      color: var(--text);
+      padding: 14px 12px 40px;
+    }
+
+    .app {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      background: rgba(19, 28, 51, 0.85);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #3b82f6, #06b6d4);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1.15rem;
+      color: #fff;
+      letter-spacing: -0.5px;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      line-height: 1.15;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .privacy-pill {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #86efac;
+      background: rgba(34, 197, 94, 0.14);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      padding: 6px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 6px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, #2563eb, #3b82f6);
+      border-color: #60a5fa;
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(59, 130, 246, 0.35);
+    }
+
+    /* Panels */
+    .panel {
+      display: none;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .panel.active {
+      display: block;
+      animation: fadeIn 0.2s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .panel-title {
+      margin: 0 0 4px;
+      font-size: 1.08rem;
+    }
+
+    .panel-sub {
+      margin: 0 0 14px;
+      font-size: 0.83rem;
+      color: var(--muted);
+    }
+
+    /* Visible native file picker box */
+    .file-box {
+      background: var(--card-2);
+      border: 1.5px dashed #3b518a;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .file-box label.file-label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    input[type="file"] {
+      width: 100%;
+      color: var(--text);
+      font-size: 0.88rem;
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+    }
+
+    input[type="file"]::file-selector-button {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 9px 14px;
+      border-radius: 8px;
+      margin-right: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Controls Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    input[type="number"],
+    input[type="text"],
+    select {
+      width: 100%;
+      background: var(--bg-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 10px;
+      font-size: 0.9rem;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+
+    input[type="color"] {
+      width: 100%;
+      height: 40px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--bg-soft);
+      padding: 3px;
+      cursor: pointer;
+    }
+
+    /* Swatches */
+    .swatches {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+
+    .swatch {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      border: 2px solid var(--border);
+      cursor: pointer;
+    }
+
+    .swatch:hover {
+      border-color: #fff;
+    }
+
+    /* Buttons */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .btn {
+      flex: 1;
+      min-width: 140px;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--success);
+      color: var(--success-dark);
+    }
+
+    .btn-blue {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-ghost {
+      background: var(--bg-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.18);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.45);
+    }
+
+    /* Status & Progress */
+    .status {
+      margin-top: 12px;
+      padding: 10px 12px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .status.ok {
+      border-color: rgba(34, 197, 94, 0.45);
+      color: #86efac;
+    }
+
+    .status.err {
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+    }
+
+    .progress-wrap {
+      display: none;
+      margin-top: 10px;
+      height: 8px;
+      background: var(--bg-soft);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #3b82f6, #22c55e);
+      transition: width 0.2s ease;
+    }
+
+    /* JPG to PDF Thumbs */
+    .thumb-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    .thumb-card {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .thumb-card img {
+      width: 100%;
+      height: 105px;
+      object-fit: cover;
+      border-radius: 7px;
+      background: #000;
+    }
+
+    .thumb-meta {
+      font-size: 0.72rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .thumb-actions {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+    }
+
+    .mini-btn {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 0;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .mini-btn.del {
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+
+    /* Previews */
+    .preview-box {
+      margin-top: 12px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .preview-box img,
+    .preview-box canvas {
+      max-width: 100%;
+      max-height: 460px;
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .stats-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .stat-pill {
+      flex: 1;
+      min-width: 110px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 0.8rem;
+    }
+
+    .stat-pill span {
+      display: block;
+      font-size: 0.7rem;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 18px;
+    }
+
+    @media (max-width: 580px) {
+      .tabs {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <div class="logo-badge">Kx</div>
+        <div>
+          <h1>Kagazix</h1>
+          <p>JPG to PDF • KB Compressor • PDF Shrink • Passport Sheet</p>
+        </div>
+      </div>
+      <div class="privacy-pill">Local Device Processing</div>
+    </header>
+
+    <nav class="tabs" aria-label="Tool Tabs">
+      <button class="tab-btn active" data-tab="jpg2pdf">JPG → PDF</button>
+      <button class="tab-btn" data-tab="jpgcomp">JPG Compress</button>
+      <button class="tab-btn" data-tab="pdfcomp">PDF Compress</button>
+      <button class="tab-btn" data-tab="passport">Passport Sheet</button>
+    </nav>
+
+    <!-- 1. JPG to PDF -->
+    <section id="jpg2pdf" class="panel active">
+      <h2 class="panel-title">JPG / PNG to A4 PDF</h2>
+      <p class="panel-sub">Select one or more photos, reorder if needed, and export a clean PDF.</p>
+
+      <div class="file-box">
+        <label class="file-label" for="pdfImgs">Choose Photos from Gallery (Multiple Allowed)</label>
+        <input id="pdfImgs" type="file" accept="image/*" multiple />
+      </div>
+
+      <div class="grid">
+        <div class="field">
+          <label for="pdfOrientation">Page Orientation</label>
+          <select id="pdfOrientation">
+            <option value="p" selected>Portrait (A4)</option>
+            <option value="l">Landscape (A4)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="pdfFitMode">Image Fit Mode</label>
+          <select id="pdfFitMode">
+            <option value="fit" selected>Fit (No Crop)</option>
+            <option value="fill">Fill Margin</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="pdfMargin">Page Margin (mm)</label>
+          <input id="pdfMargin" type="number" min="0" max="25" value="8" />
+        </div>
+        <div class="field">
+          <label for="pdfFileName">Output File Name</label>
+          <input id="pdfFileName" type="text" value="kagazix-photos" />
+        </div>
+      </div>
+
+      <div id="pdfThumbList" class="thumb-list"></div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" id="makePdfBtn">Download A4 PDF</button>
+        <button class="btn btn-danger" id="clearPdfImgsBtn">Clear All Photos</button>
+      </div>
+      <div class="status" id="pdfStatus">Select one or more photos to begin.</div>
+    </section>
+
+    <!-- 2. JPG Compressor -->
+    <section id="jpgcomp" class="panel">
+      <h2 class="panel-title">JPG KB Compressor</h2>
+      <p class="panel-sub">Shrink photo size to exact target KB for online forms, exams, and portals.</p>
+
+      <div class="file-box">
+        <label class="file-label" for="compImg">Choose Photo to Compress</label>
+        <input id="compImg" type="file" accept="image/*" />
+      </div>
+
+      <div class="grid">
+        <div class="field">
+          <label for="targetKb">Target Max KB (0 = Manual Quality)</label>
+          <input id="targetKb" type="number" min="0" max="5000" value="50" />
+        </div>
+        <div class="field">
+          <label for="maxDim">Max Width/Height (px)</label>
+          <input id="maxDim" type="number" min="300" max="4000" value="1600" />
+        </div>
+        <div class="field">
+          <label for="jpgQuality">Manual Quality: <strong id="jpgQualityVal">0.75</strong></label>
+          <input id="jpgQuality" type="range" min="0.1" max="0.95" step="0.05" value="0.75" />
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-blue" id="previewCompBtn">Compress & Preview</button>
+        <button class="btn btn-primary" id="dlCompBtn" disabled>Download Compressed JPG</button>
+      </div>
+
+      <div class="stats-row" id="jpgStats" style="display:none;">
+        <div class="stat-pill"><span>Original Size</span><strong id="origKb">-</strong></div>
+        <div class="stat-pill"><span>Compressed Size</span><strong id="newKb">-</strong></div>
+        <div class="stat-pill"><span>Saved</span><strong id="savedPct">-</strong></div>
+      </div>
+
+      <div class="preview-box" id="jpgPreviewBox" style="display:none;">
+        <img id="jpgPreviewImg" alt="Compressed preview" />
+      </div>
+      <div class="status" id="jpgStatus">Select a photo and tap Compress & Preview.</div>
+    </section>
+
+    <!-- 3. PDF Compressor -->
+    <section id="pdfcomp" class="panel">
+      <h2 class="panel-title">PDF Compressor</h2>
+      <p class="panel-sub">Reduces multi-page PDF size directly in the browser without uploading files.</p>
+
+      <div class="file-box">
+        <label class="file-label" for="pdfFile">Choose PDF File</label>
+        <input id="pdfFile" type="file" accept="application/pdf,.pdf" />
+      </div>
+
+      <div class="grid">
+        <div class="field">
+          <label for="pdfScale">Resolution Preset</label>
+          <select id="pdfScale">
+            <option value="1.1">Low Compression (Sharper)</option>
+            <option value="0.85" selected>Medium (Balanced)</option>
+            <option value="0.6">High Compression (Smallest)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="pdfQual">JPEG Quality: <strong id="pdfQualVal">0.65</strong></label>
+          <input id="pdfQual" type="range" min="0.25" max="0.9" step="0.05" value="0.65" />
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" id="compPdfBtn">Compress & Download PDF</button>
+      </div>
+
+      <div class="progress-wrap" id="pdfProgressWrap">
+        <div class="progress-bar" id="pdfProgressBar"></div>
+      </div>
+
+      <div class="stats-row" id="pdfStats" style="display:none;">
+        <div class="stat-pill"><span>Original PDF</span><strong id="origPdfSize">-</strong></div>
+        <div class="stat-pill"><span>Compressed PDF</span><strong id="newPdfSize">-</strong></div>
+        <div class="stat-pill"><span>Pages</span><strong id="pdfPagesCount">-</strong></div>
+      </div>
+
+      <div class="status" id="pdfCompStatus">Select a PDF file to compress.</div>
+    </section>
+
+    <!-- 4. Passport Photo Sheet -->
+    <section id="passport" class="panel">
+      <h2 class="panel-title">Passport Photo Sheet (12 / 15 / 18 Copies)</h2>
+      <p class="panel-sub">Build an A4 printable sheet with background fill color and dashed cut lines.</p>
+
+      <div class="file-box">
+        <label class="file-label" for="passImg">Choose Portrait Photo</label>
+        <input id="passImg" type="file" accept="image/*" />
+      </div>
+
+      <div class="grid">
+        <div class="field">
+          <label for="passCount">Copies on A4 Sheet</label>
+          <select id="passCount">
+            <option value="12">12 Copies (3 × 4)</option>
+            <option value="15" selected>15 Copies (3 × 5)</option>
+            <option value="18">18 Copies (3 × 6)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="passBg">Background Fill Color</label>
+          <input id="passBg" type="color" value="#ffffff" />
+          <div class="swatches">
+            <button type="button" class="swatch" data-color="#ffffff" style="background:#ffffff" title="White"></button>
+            <button type="button" class="swatch" data-color="#dbeafe" style="background:#dbeafe" title="Light Blue"></button>
+            <button type="button" class="swatch" data-color="#2563eb" style="background:#2563eb" title="Passport Blue"></button>
+            <button type="button" class="swatch" data-color="#e2e8f0" style="background:#e2e8f0" title="Light Grey"></button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="passCut">Cut Lines</label>
+          <select id="passCut">
+            <option value="yes" selected>Yes (Dashed Guides)</option>
+            <option value="no">No</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="passBorder">Photo Border</label>
+          <select id="passBorder">
+            <option value="yes" selected>Thin Black Border</option>
+            <option value="no">No Border</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-blue" id="buildSheetBtn">Generate Sheet</button>
+        <button class="btn btn-primary" id="dlSheetJpg">Download JPG</button>
+        <button class="btn btn-ghost" id="dlSheetPdf">Download PDF</button>
+      </div>
+
+      <div class="status" id="passStatus">Upload a photo, select 15 copies, and tap Generate Sheet.</div>
+
+      <div class="preview-box">
+        <canvas id="sheetCanvas" width="1240" height="1754"></canvas>
+      </div>
+    </section>
+
+    <footer>
+      Kagazix • Runs locally in your browser • No files leave your device
+    </footer>
+  </div>
+
+  <script>
+    const { jsPDF } = window.jspdf;
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc =
+        "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    }
+
+    // Helper functions
+    const fmtSize = bytes => {
+      if (bytes < 1024) return bytes + " B";
+      const kb = bytes / 1024;
+      if (kb < 1024) return kb.toFixed(1) + " KB";
+      return (kb / 1024).toFixed(2) + " MB";
+    };
+
+    const readFileAsDataURL = file => new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = () => reject(new Error("Could not read file."));
+      reader.readAsDataURL(file);
+    });
+
+    const loadImage = src => new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => reject(new Error("Could not decode image."));
+      img.src = src;
+    });
+
+    const setStatus = (el, msg, type = "") => {
+      el.className = "status" + (type ? " " + type : "");
+      el.textContent = msg;
+    };
+
+    // Tabs switching
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    // =========================================================
+    // 1. JPG TO PDF
+    // =========================================================
+    const pdfImgsInput = document.getElementById("pdfImgs");
+    const pdfThumbList = document.getElementById("pdfThumbList");
+    const pdfStatus = document.getElementById("pdfStatus");
+    let pdfItems = [];
+
+    const renderPdfThumbs = () => {
+      pdfThumbList.innerHTML = "";
+      pdfItems.forEach((item, idx) => {
+        const card = document.createElement("div");
+        card.className = "thumb-card";
+
+        const img = document.createElement("img");
+        img.src = item.dataUrl;
+        img.alt = item.name;
+
+        const meta = document.createElement("div");
+        meta.className = "thumb-meta";
+        meta.textContent = `${idx + 1}. ${item.name}`;
+
+        const actions = document.createElement("div");
+        actions.className = "thumb-actions";
+
+        const up = document.createElement("button");
+        up.className = "mini-btn";
+        up.textContent = "↑";
+        up.disabled = idx === 0;
+        up.onclick = () => {
+          [pdfItems[idx - 1], pdfItems[idx]] = [pdfItems[idx], pdfItems[idx - 1]];
+          renderPdfThumbs();
+        };
+
+        const down = document.createElement("button");
+        down.className = "mini-btn";
+        down.textContent = "↓";
+        down.disabled = idx === pdfItems.length - 1;
+        down.onclick = () => {
+          [pdfItems[idx + 1], pdfItems[idx]] = [pdfItems[idx], pdfItems[idx + 1]];
+          renderPdfThumbs();
+        };
+
+        const del = document.createElement("button");
+        del.className = "mini-btn del";
+        del.textContent = "✕";
+        del.onclick = () => {
+          pdfItems.splice(idx, 1);
+          renderPdfThumbs();
+          setStatus(pdfStatus, `${pdfItems.length} photo(s) ready.`);
+        };
+
+        actions.append(up, down, del);
+        card.append(img, meta, actions);
+        pdfThumbList.appendChild(card);
+      });
+    };
+
+    pdfImgsInput.addEventListener("change", async () => {
+      const files = Array.from(pdfImgsInput.files || []);
+      if (!files.length) return;
+      for (const f of files) {
+        try {
+          const dataUrl = await readFileAsDataURL(f);
+          pdfItems.push({ name: f.name, dataUrl });
+        } catch (err) {
+          console.error(err);
+        }
+      }
+      pdfImgsInput.value = "";
+      renderPdfThumbs();
+      setStatus(pdfStatus, `${pdfItems.length} photo(s) loaded. Ready to export PDF.`, "ok");
+    });
+
+    document.getElementById("clearPdfImgsBtn").addEventListener("click", () => {
+      pdfItems = [];
+      renderPdfThumbs();
+      setStatus(pdfStatus, "All photos cleared.");
+    });
+
+    document.getElementById("makePdfBtn").addEventListener("click", async () => {
+      if (!pdfItems.length) {
+        setStatus(pdfStatus, "Please select at least one photo first.", "err");
+        return;
+      }
+      const btn = document.getElementById("makePdfBtn");
+      btn.disabled = true;
+      setStatus(pdfStatus, "Building A4 PDF...");
+
+      try {
+        const orientation = document.getElementById("pdfOrientation").value;
+        const fitMode = document.getElementById("pdfFitMode").value;
+        const margin = Math.max(0, Math.min(25, Number(document.getElementById("pdfMargin").value || 8)));
+        const fileName = (document.getElementById("pdfFileName").value || "kagazix-photos").trim();
+
+        const doc = new jsPDF({ orientation, unit: "mm", format: "a4" });
+        const pageW = doc.internal.pageSize.getWidth();
+        const pageH = doc.internal.pageSize.getHeight();
+        const areaW = pageW - margin * 2;
+        const areaH = pageH - margin * 2;
+
+        for (let i = 0; i < pdfItems.length; i++) {
+          if (i > 0) doc.addPage();
+          const img = await loadImage(pdfItems[i].dataUrl);
+
+          const c = document.createElement("canvas");
+          c.width = img.width;
+          c.height = img.height;
+          const ctx = c.getContext("2d");
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, c.width, c.height);
+          ctx.drawImage(img, 0, 0);
+          const jpgUrl = c.toDataURL("image/jpeg", 0.92);
+
+          if (fitMode === "fill") {
+            doc.addImage(jpgUrl, "JPEG", margin, margin, areaW, areaH);
+          } else {
+            const ratio = Math.min(areaW / img.width, areaH / img.height);
+            const w = img.width * ratio;
+            const h = img.height * ratio;
+            const x = (pageW - w) / 2;
+            const y = (pageH - h) / 2;
+            doc.addImage(jpgUrl, "JPEG", x, y, w, h);
+          }
+        }
+
+        doc.save(`${fileName}.pdf`);
+        setStatus(pdfStatus, `Done! Downloaded ${fileName}.pdf (${pdfItems.length} page(s)).`, "ok");
+      } catch (err) {
+        console.error(err);
+        setStatus(pdfStatus, "Failed to generate PDF. Try smaller images.", "err");
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // =========================================================
+    // 2. JPG KB COMPRESSOR
+    // =========================================================
+    const jpgQualityInput = document.getElementById("jpgQuality");
+    const jpgQualityVal = document.getElementById("jpgQualityVal");
+    const jpgStatus = document.getElementById("jpgStatus");
+    const dlCompBtn = document.getElementById("dlCompBtn");
+    let compressedBlob = null;
+
+    jpgQualityInput.addEventListener("input", () => {
+      jpgQualityVal.textContent = Number(jpgQualityInput.value).toFixed(2);
+    });
+
+    const canvasToJpgBlob = (canvas, q) => new Promise(res => canvas.toBlob(res, "image/jpeg", q));
+
+    document.getElementById("previewCompBtn").addEventListener("click", async () => {
+      const f = document.getElementById("compImg").files?.[0];
+      if (!f) {
+        setStatus(jpgStatus, "Please select a photo first.", "err");
+        return;
+      }
+
+      setStatus(jpgStatus, "Compressing...");
+      try {
+        const img = await loadImage(await readFileAsDataURL(f));
+        const maxDim = Math.max(300, Number(document.getElementById("maxDim").value || 1600));
+        const targetKb = Math.max(0, Number(document.getElementById("targetKb").value || 0));
+        const manualQ = Number(jpgQualityInput.value || 0.75);
+
+        const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+        const c = document.createElement("canvas");
+        c.width = Math.max(1, Math.round(img.width * scale));
+        c.height = Math.max(1, Math.round(img.height * scale));
+        const ctx = c.getContext("2d");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, c.width, c.height);
+        ctx.drawImage(img, 0, 0, c.width, c.height);
+
+        let blob = await canvasToJpgBlob(c, manualQ);
+        if (targetKb > 0) {
+          let lo = 0.08, hi = 0.95;
+          for (let i = 0; i < 8; i++) {
+            const mid = (lo + hi) / 2;
+            const testBlob = await canvasToJpgBlob(c, mid);
+            if (testBlob.size / 1024 <= targetKb) {
+              blob = testBlob;
+              lo = mid;
+            } else {
+              hi = mid;
+            }
+          }
+          if (blob.size / 1024 > targetKb) {
+            blob = await canvasToJpgBlob(c, 0.08);
+          }
+        }
+
+        compressedBlob = blob;
+        const previewUrl = URL.createObjectURL(blob);
+        document.getElementById("jpgPreviewImg").src = previewUrl;
+        document.getElementById("jpgPreviewBox").style.display = "block";
+        document.getElementById("jpgStats").style.display = "flex";
+        document.getElementById("origKb").textContent = fmtSize(f.size);
+        document.getElementById("newKb").textContent = fmtSize(blob.size);
+
+        const pct = Math.max(0, Math.round((1 - blob.size / f.size) * 100));
+        document.getElementById("savedPct").textContent = `${pct}% smaller`;
+        dlCompBtn.disabled = false;
+        setStatus(jpgStatus, `Compressed to ${fmtSize(blob.size)}. Tap Download.`, "ok");
+      } catch (err) {
+        console.error(err);
+        setStatus(jpgStatus, "Compression failed. Try another image.", "err");
+      }
+    });
+
+    dlCompBtn.addEventListener("click", () => {
+      if (!compressedBlob) return;
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(compressedBlob);
+      a.download = "kagazix-compressed.jpg";
+      a.click();
+    });
+
+    // =========================================================
+    // 3. PDF COMPRESSOR
+    // =========================================================
+    const pdfQualInput = document.getElementById("pdfQual");
+    const pdfQualVal = document.getElementById("pdfQualVal");
+    pdfQualInput.addEventListener("input", () => {
+      pdfQualVal.textContent = Number(pdfQualInput.value).toFixed(2);
+    });
+
+    document.getElementById("compPdfBtn").addEventListener("click", async () => {
+      const f = document.getElementById("pdfFile").files?.[0];
+      const status = document.getElementById("pdfCompStatus");
+      if (!f) {
+        setStatus(status, "Please select a PDF file first.", "err");
+        return;
+      }
+
+      const btn = document.getElementById("compPdfBtn");
+      const wrap = document.getElementById("pdfProgressWrap");
+      const bar = document.getElementById("pdfProgressBar");
+      btn.disabled = true;
+      wrap.style.display = "block";
+      bar.style.width = "5%";
+      setStatus(status, "Reading PDF...");
+
+      try {
+        const buf = await f.arrayBuffer();
+        const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+        const scale = Number(document.getElementById("pdfScale").value || 0.85);
+        const qual = Number(pdfQualInput.value || 0.65);
+
+        const doc = new jsPDF({ unit: "mm", format: "a4" });
+        for (let p = 1; p <= pdf.numPages; p++) {
+          if (p > 1) doc.addPage();
+          const page = await pdf.getPage(p);
+          const vp = page.getViewport({ scale });
+          const c = document.createElement("canvas");
+          c.width = vp.width;
+          c.height = vp.height;
+          await page.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise;
+
+          const url = c.toDataURL("image/jpeg", qual);
+          doc.addImage(url, "JPEG", 4, 4, 202, 289);
+
+          const pct = Math.round((p / pdf.numPages) * 100);
+          bar.style.width = pct + "%";
+          setStatus(status, `Compressing page ${p} of ${pdf.numPages}...`);
+        }
+
+        const outBlob = doc.output("blob");
+        doc.save("kagazix-compressed.pdf");
+
+        document.getElementById("pdfStats").style.display = "flex";
+        document.getElementById("origPdfSize").textContent = fmtSize(f.size);
+        document.getElementById("newPdfSize").textContent = fmtSize(outBlob.size);
+        document.getElementById("pdfPagesCount").textContent = String(pdf.numPages);
+        setStatus(status, `Done! Saved as kagazix-compressed.pdf (${fmtSize(outBlob.size)}).`, "ok");
+      } catch (err) {
+        console.error(err);
+        setStatus(status, "Could not compress PDF. File may be password-protected or corrupted.", "err");
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // =========================================================
+    // 4. PASSPORT PHOTO SHEET (A4)
+    // =========================================================
+    const sheetCanvas = document.getElementById("sheetCanvas");
+    const sctx = sheetCanvas.getContext("2d");
+    const passStatus = document.getElementById("passStatus");
+    const passBgInput = document.getElementById("passBg");
+    let sheetReady = false;
+
+    const drawBlankSheet = () => {
+      sctx.fillStyle = "#ffffff";
+      sctx.fillRect(0, 0, sheetCanvas.width, sheetCanvas.height);
+      sctx.fillStyle = "#64748b";
+      sctx.font = "bold 36px system-ui, sans-serif";
+      sctx.textAlign = "center";
+      sctx.fillText("Upload a photo & tap Generate Sheet", sheetCanvas.width / 2, sheetCanvas.height / 2);
+    };
+    drawBlankSheet();
+
+    document.querySelectorAll(".swatch").forEach(sw => {
+      sw.addEventListener("click", () => {
+        passBgInput.value = sw.dataset.color;
+      });
+    });
+
+    document.getElementById("buildSheetBtn").addEventListener("click", async () => {
+      const f = document.getElementById("passImg").files?.[0];
+      if (!f) {
+        setStatus(passStatus, "Please select a portrait photo first.", "err");
+        return;
+      }
+
+      setStatus(passStatus, "Generating A4 sheet...");
+      try {
+        const img = await loadImage(await readFileAsDataURL(f));
+        const count = Number(document.getElementById("passCount").value || 15);
+        const bg = passBgInput.value || "#ffffff";
+        const drawCut = document.getElementById("passCut").value === "yes";
+        const drawBorder = document.getElementById("passBorder").value === "yes";
+
+        const cols = 3;
+        const rows = Math.ceil(count / cols);
+        const padX = 56;
+        const padY = 56;
+        const gap = 26;
+        const boxW = (sheetCanvas.width - padX * 2 - gap * (cols - 1)) / cols;
+        const maxBoxH = (sheetCanvas.height - padY * 2 - gap * (rows - 1)) / rows;
+        const boxH = Math.min(maxBoxH, boxW * 1.28);
+
+        sctx.fillStyle = "#ffffff";
+        sctx.fillRect(0, 0, sheetCanvas.width, sheetCanvas.height);
+
+        let placed = 0;
+        for (let r = 0; r < rows && placed < count; r++) {
+          for (let c = 0; c < cols && placed < count; c++) {
+            const x = padX + c * (boxW + gap);
+            const y = padY + r * (boxH + gap);
+
+            // Background fill
+            sctx.fillStyle = bg;
+            sctx.fillRect(x, y, boxW, boxH);
+
+            // Center-crop image into passport box
+            const ir = img.width / img.height;
+            const br = boxW / boxH;
+            let sx = 0, sy = 0, sw = img.width, sh = img.height;
+            if (ir > br) {
+              sw = img.height * br;
+              sx = (img.width - sw) / 2;
+            } else {
+              sh = img.width / br;
+              sy = (img.height - sh) / 2;
+            }
+            sctx.drawImage(img, sx, sy, sw, sh, x, y, boxW, boxH);
+
+            if (drawBorder) {
+              sctx.save();
+              sctx.strokeStyle = "#0f172a";
+              sctx.lineWidth = 2;
+              sctx.strokeRect(x, y, boxW, boxH);
+              sctx.restore();
+            }
+
+            if (drawCut) {
+              sctx.save();
+              sctx.setLineDash([8, 6]);
+              sctx.strokeStyle = "#64748b";
+              sctx.lineWidth = 2;
+              sctx.strokeRect(x - 6, y - 6, boxW + 12, boxH + 12);
+              sctx.restore();
+            }
+
+            placed++;
+          }
+        }
+
+        sheetReady = true;
+        setStatus(passStatus, `Ready! ${placed} passport photos arranged on A4 sheet.`, "ok");
+      } catch (err) {
+        console.error(err);
+        setStatus(passStatus, "Could not generate sheet. Try another image.", "err");
+      }
+    });
+
+    document.getElementById("dlSheetJpg").addEventListener("click", () => {
+      if (!sheetReady) {
+        setStatus(passStatus, "Tap Generate Sheet first.", "err");
+        return;
+      }
+      const a = document.createElement("a");
+      a.href = sheetCanvas.toDataURL("image/jpeg", 0.94);
+      a.download = "kagazix-passport-sheet.jpg";
+      a.click();
+    });
+
+    document.getElementById("dlSheetPdf").addEventListener("click", () => {
+      if (!sheetReady) {
+        setStatus(passStatus, "Tap Generate Sheet first.", "err");
+        return;
+      }
+      const doc = new jsPDF({ unit: "mm", format: "a4" });
+      doc.addImage(sheetCanvas.toDataURL("image/jpeg", 0.94), "JPEG", 0, 0, 210, 297);
+      doc.save("kagazix-passport-sheet.pdf");
+    });
+  </script>
+</body>
+</html>
